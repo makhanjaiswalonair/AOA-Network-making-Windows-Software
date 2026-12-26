@@ -1,12 +1,28 @@
 # AOA Project Manager
 
-Plan construction activities, draw an activity-on-arrow network and see which delays affect completion.
+AOA Project Manager turns a list of construction activities and their dependencies into an activity-on-arrow (AOA) diagram. Use it to see which tasks can run in parallel and which delays will push back the finish date.
+
+**For planning teams at large construction and engineering companies**
+
+Drawing and revising AOA diagrams by hand can be difficult when several contractors share a deadline. Use the planner to review one work package at a time. For example, a site engineer can show the excavation and reinforcement crews how late steel preparation can finish before it delays the concrete pour.
+
+**For students at IIT Delhi and other engineering institutions**
+
+The planner is designed to help students understand how an AOA network represents a construction schedule. Each solid arrow represents an activity, each numbered circle marks an event, and each dashed arrow shows a dependency that takes no time.
 
 **[Download the offline browser planner](https://github.com/makhanjaiswalonair/AOA-Network-making-Windows-Software/releases/download/planner-v1.0.0/planner.html)** and open the saved HTML file in Edge. No account, installer or internet connection is needed after download. You can also open planner.html directly from a checkout.
 
 ![Foundation project showing the network and float table](preview.png)
 
-## Try two schedules
+## Classroom exercise for IIT Delhi students
+
+Open **Foundation works** in the browser planner. Before editing the schedule, trace the two routes from the end of the survey to the start of reinforcement placement.
+
+1. Predict whether the concrete pour will move if steel preparation takes five days instead of two.
+2. Change activity C to five days. Compare its float (the time it can slip without delaying the project) with the original value.
+3. Increase C to six days. Which route now controls the start of reinforcement placement? Explain why the project finish moves by only one day.
+
+## Check your reasoning with two schedules
 
 - **Foundation works** takes eight working days. Change steel preparation from two to five days. Its three days of float disappear, but completion stays at day eight. A sixth day delays the pour.
 - **Interior fit-out** takes nine working days. Wiring and plumbing both control inspection. Speeding up just one will leave the completion date unchanged.
