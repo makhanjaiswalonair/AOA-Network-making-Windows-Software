@@ -457,6 +457,15 @@ class Ui_Spreadsheet(object):
         self.label.setGeometry(QtCore.QRect(180, 0, 61, 21))
         self.label.setObjectName("label")
 
+        # Provide usable controls even without the original icon folders.
+        self.Undo.hide()
+        self.Redo.hide()
+        for button, title in [(self.back, "Back"), (self.Save, "Save Excel"), (self.Restart, "Reset")]:
+            button.setText(title)
+            self.upperlayout.addWidget(button)
+        self.upperlayout.addWidget(self.label, 1)
+        self.Save.clicked.connect(self.save_to_excel)
+
         ## Middle menu
         self.middle=QtWidgets.QWidget(self.centralwidget)
         self.verticalLayout.addWidget(self.middle)
@@ -473,7 +482,7 @@ class Ui_Spreadsheet(object):
         self.Paste = QtWidgets.QPushButton(self.middleleft)
         self.Paste.setEnabled(True)
         # self.Paste.setGeometry(QtCore.QRect(10, 10, 41, 51))
-        self.Paste.setText("")
+        self.Paste.setText("Paste")
         icon4 = QtGui.QIcon()
         icon4.addPixmap(QtGui.QPixmap(self.resource_path("Spreadsheet_images/paste.ico")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
         self.Paste.setIcon(icon4)
@@ -484,7 +493,7 @@ class Ui_Spreadsheet(object):
 
         self.Cut = QtWidgets.QPushButton(self.middleleft)
         # self.Cut.setGeometry(QtCore.QRect(60, 10, 31, 21))
-        self.Cut.setText("")
+        self.Cut.setText("Cut")
         icon5 = QtGui.QIcon()
         icon5.addPixmap(QtGui.QPixmap(self.resource_path("Spreadsheet_images/cutting.ico")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
         self.Cut.setIcon(icon5)
@@ -495,7 +504,7 @@ class Ui_Spreadsheet(object):
 
         self.Copy = QtWidgets.QPushButton(self.middleleft)
         # self.Copy.setGeometry(QtCore.QRect(60, 40, 31, 21))
-        self.Copy.setText("")
+        self.Copy.setText("Copy")
         icon6 = QtGui.QIcon()
         icon6.addPixmap(QtGui.QPixmap(self.resource_path("Spreadsheet_images/files.ico")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
         self.Copy.setIcon(icon6)
@@ -578,7 +587,7 @@ class Ui_Spreadsheet(object):
         self.Search = QtWidgets.QPushButton(self.middleright2)
         # self.Search.setGeometry(QtCore.QRect(530, 40, 21, 21))
         self.Search.setStyleSheet("background-color: rgb(255, 255, 255);")
-        self.Search.setText("")
+        self.Search.setText("Search")
         icon16 = QtGui.QIcon()
         icon16.addPixmap(QtGui.QPixmap(self.resource_path("Spreadsheet_images/search.ico")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
         self.Search.setIcon(icon16)

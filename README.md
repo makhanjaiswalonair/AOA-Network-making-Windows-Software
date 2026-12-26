@@ -22,16 +22,13 @@ Place predecessors first. IDs use up to eight letters, digits, underscores or hy
 
 **Copy your input before changing examples or closing the page.** Edits stay in memory. Use Print / PDF for a report. Check print preview for wide networks. For dense diagrams, verify dependencies against the input because arrows can overlap.
 
-## Windows desktop source (experimental)
+## Windows desktop
 
-The legacy executable predates these fixes. The browser release does not include a new Windows binary. Qt startup failed during local offscreen testing, and some legacy icon folders are absent. Avoid the demo login, which uses an external test service.
+1. Download [AOA Windows source and launcher](https://github.com/makhanjaiswalonair/AOA-Network-making-Windows-Software/releases/download/windows-v1.1.0/AOA-Windows-1.1.0.zip) and extract it into a writable folder.
+2. Install Python 3.12 with the Windows py launcher, or use uv. For diagrams, install [Graphviz for Windows](https://graphviz.org/download/) and add its bin folder to PATH. Check with 'dot -V' in a new terminal.
+3. Double-click Start-AOA.cmd. It installs dependencies in .aoa312 and opens the dashboard. Allow internet access for setup. No login is required.
 
-Install Python and [Graphviz for Windows](https://graphviz.org/download/), add Graphviz bin to PATH and run in PowerShell from the project folder.
-
-    python -m venv .venv
-    .\.venv\Scripts\python -m pip install -r requirements.txt
-    dot -V
-    .\.venv\Scripts\python dash.py
+Use the launcher instead of the old AOA_Project_Manager.exe in the repository. That binary predates the fixes. The tested environment uses Python 3.12, PyQt5 5.15.11 and PyQt5-sip 12.17.0. Installing newer versions caused startup failures during Windows testing.
 
 For Excel import use four columns in order, Task ID, Task Name, Duration, Predecessors. Use unique integer IDs. Desktop predecessors are comma-separated **earlier task row numbers** starting at 1, excluding the header. Keep rows contiguous. Saving writes to Downloads/application under your home directory. Use a new project name to avoid replacing a previous workbook.
 
@@ -40,13 +37,14 @@ For Excel import use four columns in order, Task ID, Task Name, Duration, Predec
 Run the browser calculation checks with Node.js 20 and the desktop validation and workbook tests with the Python environment above.
 
     node test_planner.cjs
-    .\.venv\Scripts\python -m unittest -v
+    .\Start-AOA.cmd --smoke-test
+    .\.aoa312\Scripts\python -m unittest -v
 
 [Report a problem or share a use case](https://github.com/makhanjaiswalonair/AOA-Network-making-Windows-Software/issues/new). Include the version, browser or OS, anonymized example, expected finish and observed result. If you tried this in a course or on a job, describe what you used it for and what would make it more useful. Leave out client names and confidential data.
 
 ## License
 
-No open-source license has been selected.
+AOA project source code is licensed under the [GNU General Public License version 3 only](LICENSE) (SPDX identifier GPL-3.0-only). Third-party dependencies retain their own licenses.
 
 ## Contributors
 - Makhan Jaiswal  

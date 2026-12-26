@@ -245,6 +245,9 @@ class Ui_Dashboard(object):
         self.LogOut.setIconSize(QtCore.QSize(45, 75))
         self.LogOut.setObjectName("Logout")
         self.LogOut.clicked.connect(self.handle_button)        
+        # This offline tool does not require the legacy demo login.
+        self.LogOut.hide()
+        self.Myaccount.hide()
         self.login_window = LoginDialog()
         self.login_window.login_successful.connect(self.handle_login_successful)
         self.leftverticalLayout.addWidget(self.LogOut)
@@ -451,9 +454,5 @@ if __name__ == "__main__":
     Dashboard.showMaximized()
     ui = Ui_Dashboard()
     ui.setupUi(Dashboard)
-    user_data = ui.load_user_data()
-    if user_data:
-        username, firstName, token = user_data
-        ui.handle_login_successful(username, firstName)
     Dashboard.show()
     sys.exit(app.exec_())
