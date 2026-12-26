@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AOA | Construction planner</title>
+<meta name="description" content="Draw an activity-on-arrow diagram and calculate critical paths and float. Try two construction examples in your browser.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff3f5;color:#15314a;font:15px/1.5 "Segoe UI",sans-serif}
+main{max-width:1160px;margin:auto;padding:30px 4%}header,section{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:29px;letter-spacing:-1px}h2{font-size:18px}small{letter-spacing:2px;color:#007562;font-weight:bold}
+article{background:white;border:1px solid #d6e0e5;border-radius:14px;padding:22px;margin-top:20px;overflow:auto}
+button,select{font:inherit;background:white;color:inherit;border:1px solid #bcccd5;border-radius:7px;padding:8px 14px;cursor:pointer}
+button{background:#15314a;color:white}textarea{width:100%;font:15px/1.55 Consolas,monospace;padding:12px;border:1px solid #bcccd5;border-radius:8px;margin:12px 0}
+strong{font-size:26px;color:#007562}svg{display:block;margin:auto}table{width:100%;border-collapse:collapse;text-align:right}td,th{padding:8px;border-bottom:1px solid #e3eaee}td:first-child,th:first-child{text-align:left}
+b,.critical{color:#bb4025}p{color:#53687a}#warning{color:#ab2d18}
+a{color:#006657;font-weight:600;text-underline-offset:3px}
+#trial{border-left:4px solid #007562;padding:14px 18px}
+#trial p{margin:5px 0}
+#trial nav{display:flex;gap:18px;flex-wrap:wrap}
+@media(max-width:640px){main{padding:16px 3%}article{padding:12px}textarea{font-size:16px}h1{font-size:24px}header section{gap:6px}select,button{padding:7px}}
+@media print{header section,#trial,#editor{display:none}article{break-inside:avoid}svg{max-width:100%}}
+</style>
+<main><header><div><small>AOA / PROJECT PLANNING</small><h1>Construction planner</h1></div>
+<section><select aria-label="Example project" id="example"><option>Foundation works</option><option>Interior fit-out</option></select><button onclick="window.print()">Print / PDF</button></section></header>
+<article id="trial">
+<h2>Try a one-minute scheduling challenge</h2>
+<p id="challenge"></p>
+<nav><a href="https://github.com/makhanjaiswalonair/AOA-Network-making-Windows-Software/issues/new?template=feedback.md" target="_blank" rel="noopener">Give feedback on GitHub</a>
+<a href="https://github.com/makhanjaiswalonair/AOA-Network-making-Windows-Software" target="_blank" rel="noopener">View source or star on GitHub</a></nav>
+</article>
+<article id="editor"><h2>Activities</h2><p>One line per task. Enter ID, name, working days and earlier IDs separated by |. Use commas for multiple dependencies.</p>
+<textarea rows="6" aria-label="Activities" id="input" spellcheck="false"></textarea><p>Edits stay in this tab. Copy them before switching examples or leaving.</p><div role="alert" id="warning"></div></article>
+<div id="results"><article><section><div><h2>Activity-on-arrow network</h2><p><b>Critical activities</b> · Dashed arrows are zero-day dependencies</p></div><strong id="total"></strong></section>
+<div id="drawing"></div></article>
+<article><h2>Schedule from day zero</h2><table><thead><tr><th>Activity</th><th>Days</th><th>Early start</th><th>Early finish</th><th>Late start</th><th>Late finish</th><th>Float</th></tr></thead><tbody id="body"></tbody></table></article></div></main>
+<script>
+const examples = [
+`A | Survey | 1 |
+B | Excavate | 3 | A
+C | Prepare steel | 2 | A
+D | Formwork | 2 | B
+E | Place reinforcement | 1 | C,D
+F | Pour concrete | 1 | E`,
+`A | Site handover | 1 |
+B | Wiring | 3 | A
+C | Plumbing | 3 | A
+D | Inspection | 1 | B,C
+E | Wall finishes | 4 | D`];
+
+function solve(source) {
+  const tasks = new Map();
+  for (const [i,line] of source.split('\n').entries()) {
+    if (!line.trim()) continue;
+    const [id,name,days='',refs='',...extra] = line.split('|').map(x=>x.trim());
+    const parents = refs ? refs.split(',').map(x=>x.trim()) : [];
+    if (extra.length || !/^[A-Za-z0-9_-]{1,8}$/.test(id) || tasks.has(id) || !name ||
+        !/^[1-9]\d{0,5}$/.test(days) || new Set(parents).size !== parents.length ||
+        parents.some(x=>!tasks.has(x)))
+      throw Error('Line '+(i+1)+': use a unique short ID (1–8 letters, digits, - or _), name, 1–999999 days and distinct earlier IDs.');
+    if(tasks.size>=60) throw Error('Use up to 60 activities.');
+    const prev = parents.map(x=>tasks.get(x));
+    const es = Math.max(0,...prev.map(x=>x.ef));
+    const task = {id,name,d:+days,prev,next:[],es,ef:es+Number(days),
+                  level:1+Math.max(0,...prev.map(x=>x.level))};
+    prev.forEach(x=>x.next.push(task));
+    tasks.set(id,task);
+  }
+  const list = [...tasks.values()];
+  if(!list.length) throw Error('Enter an activity to begin.');
+  const duration = Math.max(...list.map(x=>x.ef));
+  for(const t of [...list].reverse()){
+    t.lf = Math.min(duration,...t.next.map(x=>x.ls));
+    t.ls = t.lf-t.d;
+    t.float = t.ls-t.es;
+  }
+  return {list,duration};
+}
+
+// Each activity has its own start and finish events, joined by dummy arrows.
+function diagram(list) {
+  const depth = Math.max(...list.map(t=>t.level));
+  const columns = Array.from({length:depth},(_,i)=>list.filter(t=>t.level===i+1));
+  const w = 160*depth+112, h = Math.max(...columns.map(c=>c.length))*86+40;
+  const start=[25,h/2], end=[w-25,h/2];
+  let edges='', nodes='', n=0;
+  function event([x,y]){
+    nodes += `<circle cx="${x}" cy="${y}" r="13" fill="white" stroke="#637e94"/><text x="${x}" y="${y+4}">${++n}</text>`;
+  }
+  function arrow([x,y],[u,v],label='',critical=false){
+    const color=critical?'#bb4025':'#496981';
+    edges += `<path d="M${x+13} ${y} C${(x+u)/2} ${y} ${(x+u)/2} ${v} ${u-14} ${v}" stroke="${color}" stroke-width="2" fill="none" ${label?'':'stroke-dasharray="4 3"'} marker-end="url(#tip)"/>`;
+    if(label) edges+=`<text x="${(x+u)/2}" y="${y-20}" fill="${color}" font-weight="bold">${label}</text>`;
+  }
+  event(start);
+  columns.forEach((col,i)=>col.forEach((t,j)=>{
+    const x=86+i*160,y=h/2+86*(j-(col.length-1)/2);
+    t.a=[x,y]; t.b=[x+100,y];
+    event(t.a); event(t.b);
+    arrow(t.a,t.b,t.id+' · '+t.d+'d',!t.float);
+    if(!t.prev.length) arrow(start,t.a);
+    t.prev.forEach(p=>arrow(p.b,t.a));
+    if(!t.next.length) arrow(t.b,end);
+  }));
+  event(end);
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" text-anchor="middle" font-size="12" role="img" aria-label="Activity network"><defs><marker id="tip" markerWidth="5" markerHeight="5" refX="5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#496981"/></marker></defs>${edges}${nodes}</svg>`;
+}
+const el=id=>document.getElementById(id);
+function update(){
+  el('results').hidden=true;
+  try {
+    const {list,duration}=solve(el('input').value);
+    el('total').textContent=duration+' working days';
+    el('drawing').innerHTML=diagram(list);
+    el('body').replaceChildren();
+    for(const t of list){
+      const row=el('body').insertRow();
+      if(!t.float) row.className='critical';
+      for(const value of [t.id+' · '+t.name,t.d,t.es,t.ef,t.ls,t.lf,t.float])
+        row.insertCell().textContent=value;
+    }
+    el('warning').textContent='';
+    el('results').hidden=false;
+  } catch(e){el('warning').textContent=e.message;}
+}
+el('input').oninput=update;
+el('example').onchange=()=>{
+  const i=el('example').selectedIndex;
+  el('challenge').textContent=i===0
+    ? 'Change steel preparation (C) from 2 to 5 days, then to 6. When does the concrete pour move? Check the total and float below.'
+    : 'Shorten wiring (B) from 3 days to 2. Why is the finish unchanged? Now shorten plumbing (C) to 2 days too.';
+  el('input').value=examples[i];
+  update();
+};
+el('example').onchange();
+</script></html>
