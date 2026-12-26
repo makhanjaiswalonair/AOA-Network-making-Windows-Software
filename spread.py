@@ -24,12 +24,15 @@ class Ui_Spreadsheet(object):
         return os.path.join(base_path, relative_path)
     
     def populate_table(self, data):
-        self.tableWidget.setRowCount(len(data))
-        self.tableWidget.setColumnCount(6)
-        
-        for row_idx, row_data in enumerate(data):
-            for col_idx, cell_data in enumerate(row_data):
-                self.tableWidget.setItem(row_idx, col_idx, QtWidgets.QTableWidgetItem(str(cell_data)))
+        from schedule import worksheet_rows
+        rows = worksheet_rows(data)
+        self.tableWidget.clearContents()
+        self.tableWidget.setColumnCount(4)
+        self.tableWidget.setRowCount(len(rows) + 1)
+        for i, row in enumerate(rows):
+            for j, value in enumerate(row):
+                if value is not None:
+                    self.tableWidget.setItem(i, j, QtWidgets.QTableWidgetItem(str(value)))
 
     def save_to_excel(self):
         import os
@@ -67,9 +70,10 @@ class Ui_Spreadsheet(object):
            sheet.append(row)
 
         # Save the workbook
-        workbook.save(file_path)
-        # Save the workbook
-        workbook.save(file_path)
+        try:
+            workbook.save(file_path)
+        except OSError as error:
+            return self.warnings(str(error), "Cannot save workbook")
         return 1
 
     def warnings(self,message,title):
@@ -82,52 +86,19 @@ class Ui_Spreadsheet(object):
         return 
 
     def collect_data(self):
-        self.data_list.clear()  # Clear the existing data list
-        for row in range(self.tableWidget.rowCount()):
-            row_data = []
-            for column in range(self.tableWidget.columnCount()):
-                item = self.tableWidget.item(row, column)
-                if item and item.text():
-                    row_data.append(item.text())
-                else:
-                    row_data.append('')  # If the cell is empty, append an empty string
-            if any(row_data):  # Only add the row if it has any data
-                # self.table_create.append(row_data)
-                number_list = row_data[3].split(",")
-                int_list = []
-                if row_data[3]!='':
-                    for number in number_list:
-                        try:
-                            int_list.append(int(number)-1)
-                            if int(number)<=0:
-                                return self.warnings("Please enter proper datatypes: Task ID: 'Integer', Task Name: 'String', Duration: 'Integer', Predecessor: 'Integer' List of Task's row number starting from 1.","Wrong data type")
-                        except:
-                            return self.warnings("Please enter proper datatypes: Task ID: 'Integer', Task Name: 'String', Duration: 'Integer', Predecessor: 'Integer' List of Task's row number starting from 1.","Wrong data type")
-                for i in range(3):
-                    if row_data[i]=='':
-                        # print("LL")
-                        return self.warnings("Please enter essential details","Incomplete Information")
-                # print(type(row_data[0]),"KK",row_data[0])
-                try:
-                    row_data[0]=int(row_data[0])
-                except:
-                    return self.warnings("Please enter proper datatypes: Task ID: 'Integer', Task Name: 'String', Duration: 'Integer', Predecessor: 'Integer' List of Task's row number starting from 1.","Wrong data type")
-                try:
-                    row_data[2]=int(row_data[2])
-                except:
-                    return self.warnings("Please enter proper datatypes: Task ID: 'Integer', Task Name: 'String', Duration: 'Integer', Predecessor: 'Integer' List of Task's row number starting from 1.","Wrong data type")
-                try:
-                    row_data[1]=int(row_data[1])
-                    return self.warnings("Please enter proper datatypes: Task ID: 'Integer', Task Name: 'String', Duration: 'Integer', Predecessor: 'Integer' List of Task's row number starting from 1.","Wrong data type")
-                except:
-                    pass
-                self.data_list.append(Activity(row_data[0],row_data[1],row_data[2],int_list))
-            else:
-                break
-        if len(self.data_list)==0:
-            return self.warnings("Please enter essential details","Incomplete Information")
+        from schedule import parse_rows
+
+        def cell(i, j):
+            item = self.tableWidget.item(i, j)
+            return item.text().strip() if item else ""
+
+        rows = [[cell(i, j) for j in range(4)] for i in range(self.tableWidget.rowCount())]
+        try:
+            self.data_list = [Activity(*task) for task in parse_rows(rows)]
+        except ValueError as error:
+            return self.warnings(str(error), "Check schedule")
         return self.data_list
-    
+
     def open_calendar_app(self):
         # Ask for starting date from user
         start_date, ok = QtWidgets.QInputDialog.getText(self.centralwidget, 'Input Dialog', 'Enter start date (YYYY-MM-DD):')
@@ -239,7 +210,7 @@ class Ui_Spreadsheet(object):
                 size=size-1
     
     def create_chart(self):
-        if self.selected_dates is None:
+        if not self.selected_dates:
             return self.warnings("Enter the starting date from the calendar button.","Missing Starting Date")
         
         self.selected_dates.sort()
@@ -249,7 +220,11 @@ class Ui_Spreadsheet(object):
                 self.selected_dates[i]=self.selected_dates[i].toString("yyyy-MM-dd")
         self.early_late(self.starting,self.selected_dates)
         dot1 = visualize_aoa(self.starting)
-        png_data1 = dot1.pipe(format='png')
+        from graphviz import ExecutableNotFound
+        try:
+            png_data1 = dot1.pipe(format='png')
+        except ExecutableNotFound:
+            return self.warnings("Install Graphviz and add dot to PATH, then restart.", "Missing Graphviz")
         pixmap1 = QPixmap()
         pixmap1.loadFromData(png_data1)
         self.window =QtWidgets.QMainWindow()

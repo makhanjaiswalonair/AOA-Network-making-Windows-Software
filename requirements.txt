@@ -1,0 +1,5 @@
+PyQt5>=5.15,<6
+openpyxl>=3.1,<4
+graphviz>=0.20,<1
+numpy>=1.26,<3
+requests>=2.31,<3

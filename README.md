@@ -1,136 +1,54 @@
+# AOA Project Manager
 
-AOA Diagram and Analysis Software for Windows
-=============================================
+Plan construction activities, draw an activity-on-arrow network and see which delays affect completion.
 
-Overview
---------
-This project introduces the first Windows software for creating Activity on Arrow (AOA) network diagrams, 
-a tool essential for project scheduling and critical path analysis. Developed using Python and the PyQt 
-framework, this software serves as a zero-cost alternative to premium tools like Microsoft Project, which 
-generates Activity on Node (AON) diagrams and requires a subscription.
+**[Download the offline browser planner](https://github.com/makhanjaiswalonair/AOA-Network-making-Windows-Software/releases/download/planner-v1.0.0/planner.html)** and open the saved HTML file in Edge. No account, installer or internet connection is needed after download. You can also open planner.html directly from a checkout.
 
-The software is tailored for civil engineering applications and enables efficient project planning, scheduling, 
-and analysis, offering significant cost savings and usability advantages.
+![Foundation project showing the network and float table](preview.png)
 
-Features
---------
-- AOA Network Diagram Generation:
-  - Create clear and accurate AOA diagrams.
-  - User-friendly drag-and-drop interface for defining activities and dependencies.
+## Try two schedules
 
-- Critical Path Analysis:
-  - Automatically calculates the critical path of a project.
-  - Provides detailed project scheduling metrics, including earliest start, latest start, earliest finish, 
-    and latest finish times.
+- **Foundation works** takes eight working days. Change steel preparation from two to five days. Its three days of float disappear, but completion stays at day eight. A sixth day delays the pour.
+- **Interior fit-out** takes nine working days. Wiring and plumbing both control inspection. Speeding up just one will leave the completion date unchanged.
 
-- Efficient Algorithms:
-  - Optimized for fast processing of large networks.
-  - Utilizes advanced data structures for efficient analysis.
+Use one line per task, with fields separated by vertical bars.
 
-- Cost-Effective:
-  - Zero-cost software developed as a free alternative to Microsoft Project, saving users a subscription cost of INR 830/month.
+    A | Survey | 1 |
+    B | Excavation | 3 | A
+    C | Prepare steel | 2 | A
+    D | Inspection | 1 | B,C
 
-Problem Solved
---------------
-Traditional tools for project planning, like Microsoft Project, rely on Activity on Node (AON) diagrams and 
-often require expensive licenses. This software fills the gap by:
-1. Offering a free and open-source alternative for AOA diagrams.
-2. Providing project scheduling tools tailored to civil engineering and construction applications.
-3. Eliminating the need for manual calculations of the critical path and project metrics.
+Place predecessors first. IDs use up to eight letters, digits, underscores or hyphens. Durations are positive whole working days. The planner supports 60 activities and finish-to-start links without lag. It assumes unlimited resources and does not model holidays. Day zero is the start boundary. Red activities have zero total float. Dashed arrows take no time.
 
-Tools and Technologies
------------------------
-- Programming Language: Python
-- Framework: PyQt for GUI development
-- Libraries: 
-  - matplotlib for diagram visualization.
-  - Custom algorithms for project scheduling and critical path analysis.
+**Copy your input before changing examples or closing the page.** Edits stay in memory. Use Print / PDF for a report. Check print preview for wide networks. For dense diagrams, verify dependencies against the input because arrows can overlap.
 
-How to Use
-----------
-1. Download the Software:
-   - Clone the repository:
-     ```
-     git clone <repository-url>
-     cd AOA-Diagram-Software
-     ```
+## Windows desktop source (experimental)
 
-2. Install Dependencies:
-   - Install required Python libraries:
-     ```
-     pip install -r requirements.txt
-     ```
+The legacy executable predates these fixes. The browser release does not include a new Windows binary. Qt startup failed during local offscreen testing, and some legacy icon folders are absent. Avoid the demo login, which uses an external test service.
 
-3. Run the Software:
-   - Start the application:
-     ```
-     python main.py
-     ```
+Install Python and [Graphviz for Windows](https://graphviz.org/download/), add Graphviz bin to PATH and run in PowerShell from the project folder.
 
-4. Features:
-   - Add activities with start and end points, durations, and dependencies.
-   - View and export AOA network diagrams.
-   - Analyze project schedules, including:
-     - Total project duration.
-     - Critical path and slack times.
-    
-    
-Or if you want to runthe software without changing anything:
-To use the AOA Network Diagram project, you have two options:
+    python -m venv .venv
+    .\.venv\Scripts\python -m pip install -r requirements.txt
+    dot -V
+    .\.venv\Scripts\python dash.py
 
-Download the executable file from the following link: [Hosted Exe File](https://github.com/makhanjaiswalonair/AOA-Network-making-Windows-Software/blob/main/AOA_Project_Manager.exe).
-This option is recommended if you just want to run the project without modifying the source code.
-OR
+For Excel import use four columns in order, Task ID, Task Name, Duration, Predecessors. Use unique integer IDs. Desktop predecessors are comma-separated **earlier task row numbers** starting at 1, excluding the header. Keep rows contiguous. Saving writes to Downloads/application under your home directory. Use a new project name to avoid replacing a previous workbook.
 
-Download the source code by cloning the repository or downloading as zip from here and then running the main.py file. Make sure you have Python installed, preferably version 3.10. This option is recommended if you want to customize or contribute to the project.
-Please note that you need to have Graphviz installed, the environment variables properly set, and the Graphviz bin folder path added to the PATH environment variable for the project to work correctly.
+## Tests and feedback
 
-For more instructions of app usage, please refer to the App Manual.
+Run the browser calculation checks with Node.js 20 and the desktop validation and workbook tests with the Python environment above.
 
-Architecture and Algorithms
----------------------------
-- Architecture:
-  - Modular design for UI, diagram generation, and analysis.
-  - Designed for scalability and maintainability.
+    node test_planner.cjs
+    .\.venv\Scripts\python -m unittest -v
 
-- Key Algorithms:
-  - Critical Path Method (CPM):
-    - Efficiently calculates the critical path.
-    - Identifies slack for non-critical activities.
-  - Data Structures:
-    - Directed graphs to represent project dependencies.
-    - Optimized adjacency list for analyzing large networks.
+[Report a problem or share a use case](https://github.com/makhanjaiswalonair/AOA-Network-making-Windows-Software/issues/new). Include the version, browser or OS, anonymized example, expected finish and observed result. If you tried this in a course or on a job, describe what you used it for and what would make it more useful. Leave out client names and confidential data.
 
-Team and Contributions
-----------------------
-- Team Members:
-  - Led a team of 4 developers to design, develop, and test the software.
+## License
 
-- Key Contributions:
-  - Designed the software architecture and developed core algorithms.
-  - Implemented GUI using the PyQt framework.
-  - Optimized data structures for efficient project analysis.
+No open-source license has been selected.
 
-Achievements
-------------
-- Recognition:
-  - Received a Letter of Recommendation (LOR) from Prof. K.N. Jha for contributions to this project.
-
-- Impact:
-  - Created a cost-effective tool for civil engineers and project managers.
-  - Enhanced accessibility to project scheduling software without a subscription fee.
-
-Future Enhancements
--------------------
-1. Add support for Activity on Node (AON) diagram generation.
-2. Enhance visualization options, such as color-coded critical paths.
-3. Include export functionality for diagrams in popular formats like PDF or PNG.
-4. Optimize algorithms for handling even larger projects.
-
-
-
-Contributors
-------------
+## Contributors
 - Makhan Jaiswal  
   Lead Developer and Architect
 - Shashank Kosta
@@ -139,4 +57,3 @@ Contributors
   UI Designing and Add on
 - Aditya Kumar
   Helper
-
