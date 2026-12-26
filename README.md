@@ -2,6 +2,10 @@
 
 AOA Project Manager turns a list of construction activities and their dependencies into an activity-on-arrow (AOA) diagram. Use it to see which tasks can run in parallel and which delays will push back the finish date.
 
+**[Try AOA in your browser](https://makhanjaiswalonair.github.io/AOA-Network-making-Windows-Software/)** · [Share feedback](https://github.com/makhanjaiswalonair/AOA-Network-making-Windows-Software/issues/new?template=feedback.md)
+
+Try the one-minute foundation challenge. When does a delay in steel preparation move the concrete pour? No installation or account is needed to try it. If the planner helps you, consider starring this repository.
+
 **For planning teams at large construction and engineering companies**
 
 Drawing and revising AOA diagrams by hand can be difficult when several contractors share a deadline. Use the planner to review one work package at a time. For example, a site engineer can show the excavation and reinforcement crews how late steel preparation can finish before it delays the concrete pour.
