@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AOA | Construction planner</title>
+<meta name="description" content="Draw an activity-on-arrow diagram and calculate critical paths and float. Try two construction examples in your browser.">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eff3f5;color:#15314a;font:15px/1.5 "Segoe UI",sans-serif}
 main{max-width:1160px;margin:auto;padding:30px 4%}header,section{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
@@ -10,12 +11,23 @@ button,select{font:inherit;background:white;color:inherit;border:1px solid #bccc
 button{background:#15314a;color:white}textarea{width:100%;font:15px/1.55 Consolas,monospace;padding:12px;border:1px solid #bcccd5;border-radius:8px;margin:12px 0}
 strong{font-size:26px;color:#007562}svg{display:block;margin:auto}table{width:100%;border-collapse:collapse;text-align:right}td,th{padding:8px;border-bottom:1px solid #e3eaee}td:first-child,th:first-child{text-align:left}
 b,.critical{color:#bb4025}p{color:#53687a}#warning{color:#ab2d18}
-@media print{header section,#editor{display:none}article{break-inside:avoid}svg{max-width:100%}}
+a{color:#006657;font-weight:600;text-underline-offset:3px}
+#trial{border-left:4px solid #007562;padding:14px 18px}
+#trial p{margin:5px 0}
+#trial nav{display:flex;gap:18px;flex-wrap:wrap}
+@media(max-width:640px){main{padding:16px 3%}article{padding:12px}textarea{font-size:16px}h1{font-size:24px}header section{gap:6px}select,button{padding:7px}}
+@media print{header section,#trial,#editor{display:none}article{break-inside:avoid}svg{max-width:100%}}
 </style>
 <main><header><div><small>AOA / PROJECT PLANNING</small><h1>Construction planner</h1></div>
 <section><select aria-label="Example project" id="example"><option>Foundation works</option><option>Interior fit-out</option></select><button onclick="window.print()">Print / PDF</button></section></header>
+<article id="trial">
+<h2>Try a one-minute scheduling challenge</h2>
+<p id="challenge"></p>
+<nav><a href="https://github.com/makhanjaiswalonair/AOA-Network-making-Windows-Software/issues/new?template=feedback.md" target="_blank" rel="noopener">Give feedback on GitHub</a>
+<a href="https://github.com/makhanjaiswalonair/AOA-Network-making-Windows-Software" target="_blank" rel="noopener">View source or star on GitHub</a></nav>
+</article>
 <article id="editor"><h2>Activities</h2><p>One line per task. Enter ID, name, working days and earlier IDs separated by |. Use commas for multiple dependencies.</p>
-<textarea rows="6" aria-label="Activities" id="input" spellcheck="false"></textarea><div role="alert" id="warning"></div></article>
+<textarea rows="6" aria-label="Activities" id="input" spellcheck="false"></textarea><p>Edits stay in this tab. Copy them before switching examples or leaving.</p><div role="alert" id="warning"></div></article>
 <div id="results"><article><section><div><h2>Activity-on-arrow network</h2><p><b>Critical activities</b> · Dashed arrows are zero-day dependencies</p></div><strong id="total"></strong></section>
 <div id="drawing"></div></article>
 <article><h2>Schedule from day zero</h2><table><thead><tr><th>Activity</th><th>Days</th><th>Early start</th><th>Early finish</th><th>Late start</th><th>Late finish</th><th>Float</th></tr></thead><tbody id="body"></tbody></table></article></div></main>
@@ -109,6 +121,13 @@ function update(){
   } catch(e){el('warning').textContent=e.message;}
 }
 el('input').oninput=update;
-el('example').onchange=()=>{el('input').value=examples[el('example').selectedIndex];update();};
+el('example').onchange=()=>{
+  const i=el('example').selectedIndex;
+  el('challenge').textContent=i===0
+    ? 'Change steel preparation (C) from 2 to 5 days, then to 6. When does the concrete pour move? Check the total and float below.'
+    : 'Shorten wiring (B) from 3 days to 2. Why is the finish unchanged? Now shorten plumbing (C) to 2 days too.';
+  el('input').value=examples[i];
+  update();
+};
 el('example').onchange();
 </script></html>
